@@ -131,6 +131,15 @@ public sealed class Sheet
         return new CellInput(new Sheet(Columns, rows), null);
     }
 
+    // Columns and rows added at once (an import), the rows there before filled with empty cells.
+    internal Sheet Extended(IReadOnlyList<SheetColumn> columns, IReadOnlyList<IReadOnlyList<string>> rows)
+    {
+        var empty = Enumerable.Repeat(string.Empty, columns.Count).ToList();
+        return columns.Count == 0 && rows.Count == 0
+            ? this
+            : new([.. Columns, .. columns], [.. Rows.Select(row => (IReadOnlyList<string>)[.. row, .. empty]), .. rows]);
+    }
+
     public string ToJson() => JsonSerializer.Serialize(
         new Data(Columns.Select(column => new ColumnData(column.Name, FieldKinds.NameOf(column.Kind))).ToList(), Rows),
         Options);

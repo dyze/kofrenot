@@ -52,6 +52,19 @@ public sealed class WindowsClipboard : IClipboard, IDisposable
         }
     }
 
+    /// <summary>The text copied; empty when there is none, or another program holds the clipboard.</summary>
+    public static string ReadText()
+    {
+        try
+        {
+            return Clipboard.GetText();
+        }
+        catch (ExternalException)
+        {
+            return string.Empty;
+        }
+    }
+
     public void Dispose()
     {
         RemoveClipboardFormatListener(_source.Handle);

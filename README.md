@@ -81,6 +81,7 @@ Both apps share the same vaults and the same core; each shows its own set of fea
 | Notes: edit | ✔ editor with a Markdown toolbar and a task list editor, checked items collapsed | ✔ Markdown text (no toolbar), task list editor, checked items collapsed (no reordering) |
 | Notes: resolve a conflict | ✔ keep one, or merge by hand | ✔ keep one, or merge by hand |
 | Sheets: edit | ✔ cells, columns and rows; a conflict resolved by keeping one version | — read only, as a table |
+| Sheets: import a text (clipboard, CSV file), with a preview | ✔ **Import text…**, **Ctrl+V** | — |
 | Datasets: add files | ✔ creation screen, drop zone, drop on a tree, **Paste** (files or an image copied); folders as a hierarchy | ✔ **＋**, with a preview; a photo or video taken |
 | Import destination: under a node of a tree, the last one kept per vault, or no parent | ✔ drop zone | ✔ **＋** and the share sheet (files and text) |
 | Add what another app shares (files as datasets, text as a note, an image as an image field's) | — (drop or paste files instead; **Paste** by an image field) | ✔ the share sheet, with a preview; an image to the node shown first |
@@ -227,6 +228,14 @@ A sheet is a grid under named columns, each holding **text**, **numbers**, **dat
 - A cell is edited in place (a double-click or typing); a value that does not fit its column is refused, and says why. A checkbox is ticked by a click.
 - A right-click on a cell or a header renames, moves or removes its column, or changes its type; on a cell, moves or removes its row too. Removing asks first, as does a change of type that would empty values that do not fit it.
 - It is saved as a note is (**Ctrl+S**, the save button, or by leaving it), each save a new version. Edited on two devices before they synced, the latest is shown and one version can be kept.
+
+**Import text…** brings in a list copied from a spreadsheet or anywhere else, or a CSV, TSV or text file (up to 5 MB); **Ctrl+V** on the grid does it when several cells are copied. A preview shows what will be added before you choose **Import**:
+
+- **Separator:** guessed (tab, semicolon or comma), and changeable: tab, semicolon, comma, space or a character of yours, several in a row counted as one or not. A cell in quotes may hold the separator and line breaks.
+- **Column names:** taken from the first line when you say so.
+- **Where each column goes:** the sheet's column of the same name (without column names, of the same position), else a new one. The list over each column changes it: another column of the sheet, **New column** or **Don't import**.
+- **Kinds:** guessed for new columns, and changeable; a column stays text when reading it as a number or a date would lose something (`007`).
+- **Rows** are added at the end; nothing is replaced. A value that does not fit its column is marked, and left empty.
 
 There are no formulas. A sheet is found by its name, not by its cells. Android shows it, read only.
 

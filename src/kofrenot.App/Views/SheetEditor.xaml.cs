@@ -119,7 +119,7 @@ public partial class SheetEditor : UserControl
         ConflictPanel.Visibility = _state.Conflict.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         var canEdit = _state.Sheet is not null;
         Cells.IsReadOnly = !canEdit;
-        AddRowButton.IsEnabled = AddColumnButton.IsEnabled = SaveButton.IsEnabled = canEdit;
+        AddRowButton.IsEnabled = AddColumnButton.IsEnabled = ImportTextButton.IsEnabled = SaveButton.IsEnabled = canEdit;
         Show(_state.Sheet ?? Sheet.Empty);
     }
 
