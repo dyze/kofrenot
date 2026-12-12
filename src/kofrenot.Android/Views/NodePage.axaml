@@ -7,6 +7,12 @@
     <Style Selector="Button.openBefore">
       <Setter Property="Opacity" Value="0.45" />
     </Style>
+    <!-- A cell of a sheet's table (NodePage.Sheet): a line under it. -->
+    <Style Selector="Border.cell">
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="BorderBrush" Value="{StaticResource ChipStroke}" />
+    </Style>
     <!-- A chip of the trail: a 48 dp target around a small chip; the current one bold, not tapped. -->
     <Style Selector="Button.trail">
       <Setter Property="Padding" Value="2,0" />
@@ -147,6 +153,10 @@
           </StackPanel>
         </Border>
         <TextBlock x:Name="ContentText" TextWrapping="Wrap" IsVisible="False" />
+        <!-- A sheet's grid, read only, scrolled sideways (NodePage.Sheet). -->
+        <ScrollViewer x:Name="SheetScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="False">
+          <Grid x:Name="SheetGrid" HorizontalAlignment="Left" />
+        </ScrollViewer>
         <!-- An image dataset's thumbnail, as its header on Windows (NodePage.ShowThumbnail). -->
         <Border x:Name="ThumbnailFrame" CornerRadius="8" ClipToBounds="True" HorizontalAlignment="Left" IsVisible="False">
           <Image x:Name="Thumbnail" MaxHeight="240" Stretch="Uniform" Tapped="Thumbnail_Tapped" />

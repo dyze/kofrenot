@@ -150,7 +150,7 @@ public sealed partial class NodePage
     private SheetChoice AddTypeChoice(KnowledgeGraph graph, NodeDetails details)
     {
         var types = graph.Types.Chosen
-            .Where(type => type != TypeCatalog.Generic && type != TypeCatalog.View && !details.Types.Contains(type))
+            .Where(type => type != TypeCatalog.Generic && type != TypeCatalog.View && type != TypeCatalog.Sheet && !details.Types.Contains(type))
             .Select(type => new SheetChoice(type.Name, () => ChangeTypes(new TypeSetPlanner(graph).Add(details.Node, type))))
             .ToList();
         return new SheetChoice("Add type…", () => _shell.ShowSheet("Add type", types), IsEnabled: types.Count > 0, Icon: "add");

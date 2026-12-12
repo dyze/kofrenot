@@ -154,7 +154,7 @@ public sealed partial class NodePage : UserControl, IPage
 
     private void ShowContent(Vault vault, Node node, NodeColor color)
     {
-        NoteBox.IsVisible = ContentText.IsVisible = Files.IsVisible = ImportButton.IsVisible = OpenViewButton.IsVisible = ThumbnailFrame.IsVisible = false;
+        NoteBox.IsVisible = ContentText.IsVisible = SheetScroll.IsVisible = Files.IsVisible = ImportButton.IsVisible = OpenViewButton.IsVisible = ThumbnailFrame.IsVisible = false;
         var graph = vault.Graph;
         // No longer a note (its type changed): nothing to save when left.
         var isNote = graph.NoteVersionsOf(node.Id).Count > 0 || node.Type == TypeCatalog.Note.Id;
@@ -162,6 +162,10 @@ public sealed partial class NodePage : UserControl, IPage
         if (isNote)
         {
             ShowNote(vault, node, color);
+        }
+        else if (node.Type == TypeCatalog.Sheet.Id)
+        {
+            ShowSheet(vault, node);
         }
         else if (graph.DatasetVersionsOf(node.Id) is { Count: > 0 } datasets)
         {

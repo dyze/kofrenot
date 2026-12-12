@@ -33,7 +33,8 @@ The phone must not leave a vault in a state Windows cannot fix. Rule (since 0.12
 | --- | --- |
 | Nodes and links added; names, colours, pins; nodes and links deleted (asked first) | Your node types, link types and aliases (their definitions, a removal of one) |
 | Fields filled, a link's qualifiers too; types added to a node, taken out | The vault's name; upgrade, attach, keys, key rotation; a link type's qualifiers |
-| Notes, files, photos; a version restored | A member removed (it rotates the vault key) |
+|  | A sheet's grid, shown read only (a table is edited on the larger screen; a new sheet is made on Windows too) |
+| Notes, files, photos; a version restored, but a sheet's | A member removed (it rotates the vault key) |
 | Members invited, roles changed; leaving a vault shared with you | Vaults created, moved, deleted; the account's pass phrase, recovery key |
 
 Before 0.12 the phone wrote content only (`ClientMode.Content`: notes and files).

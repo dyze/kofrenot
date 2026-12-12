@@ -36,7 +36,7 @@ public sealed partial class HomePage
 
         return new ViewPlanner(graph).Load(view).Definition switch
         {
-            FlatDefinition definition when graph.Types.FindNodeType(definition.NodeType) is { } type && type != TypeCatalog.Dataset && type != TypeCatalog.View
+            FlatDefinition definition when graph.Types.FindNodeType(definition.NodeType) is { } type && type != TypeCatalog.Dataset && type != TypeCatalog.View && type != TypeCatalog.Sheet
                 => CreationForm.NewNode(graph, type),
             TreeDefinition definition when new CoreTreeView(graph, definition).Root is { } root => CreationForm.NewNode(graph, under: new ParentLink(root.Node, definition.LinkType)),
             _ => null,

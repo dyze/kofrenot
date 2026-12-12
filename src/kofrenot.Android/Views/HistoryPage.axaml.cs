@@ -19,7 +19,8 @@ public sealed record HistoryLine(HistoryEntry Entry, string Heading, string Labe
             entry,
             $"{entry.At.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture)} · {entry.What}{(entry.IsCurrent ? " · current" : string.Empty)}",
             entry.Label,
-            canWrite && entry.CanRestore);
+            // A sheet's grid is restored on Windows: the phone only shows it.
+            canWrite && entry.CanRestore && entry.Kind != VersionKind.Sheet);
 }
 
 /// <summary>
