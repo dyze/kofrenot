@@ -8,6 +8,7 @@ public enum NodeIcon
 {
     Generic,
     Note,
+    Sheet,
     File,
     Image,
     Text,
@@ -69,6 +70,7 @@ public sealed record NodeVisual(NodeIcon Icon, Guid? Thumbnail = null, NodeColor
     public static NodeVisual OfType(string typeId) => new(typeId switch
     {
         _ when typeId == TypeCatalog.Note.Id => NodeIcon.Note,
+        _ when typeId == TypeCatalog.Sheet.Id => NodeIcon.Sheet,
         _ when typeId == TypeCatalog.Dataset.Id => NodeIcon.File,
         _ when typeId == TypeCatalog.View.Id => NodeIcon.View,
         _ when typeId == TypeCatalog.Mapping.Id => NodeIcon.Import,

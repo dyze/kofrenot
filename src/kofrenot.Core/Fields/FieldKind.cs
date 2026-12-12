@@ -4,8 +4,8 @@ namespace Kofrenot.Core.Fields;
 /// What a field holds. The small kinds (<see cref="FieldKinds.IsSmall"/>) are metadata: written in
 /// the change, always local, searched offline. An <see cref="Image"/> is a picture: described in its
 /// change, its file and thumbnail stored as a dataset version's are. <see cref="Markdown"/>,
-/// <see cref="File"/> and <see cref="View"/> are the content of the built-in types (a note's text, a
-/// dataset's file, a view's definition), written by their own changes. <see cref="Unknown"/> is a
+/// <see cref="File"/>, <see cref="View"/> and <see cref="Sheet"/> are the content of the built-in types (a note's text,
+/// a dataset's file, a view's definition, a sheet's grid), written by their own changes. <see cref="Unknown"/> is a
 /// kind written by a newer kofrenot: its value is shown as text, never changed.
 /// </summary>
 public enum FieldKind
@@ -23,6 +23,7 @@ public enum FieldKind
     Markdown,
     File,
     View,
+    Sheet,
     Unknown,
 }
 
@@ -39,8 +40,8 @@ public static class FieldKinds
     /// <summary>Whether the kind is metadata, with its value in the change.</summary>
     public static bool IsSmall(this FieldKind kind) => kind <= FieldKind.Choice;
 
-    /// <summary>Whether the kind is a built-in type's content (a note's text, a dataset's file, a view's definition), shown apart.</summary>
-    public static bool IsContent(this FieldKind kind) => kind is FieldKind.Markdown or FieldKind.File or FieldKind.View;
+    /// <summary>Whether the kind is a built-in type's content (a note's text, a dataset's file, a view's definition, a sheet's grid), shown apart.</summary>
+    public static bool IsContent(this FieldKind kind) => kind is FieldKind.Markdown or FieldKind.File or FieldKind.View or FieldKind.Sheet;
 
     /// <summary>The name written for <paramref name="kind"/>: "text", "checkbox".</summary>
     public static string NameOf(FieldKind kind) => kind.ToString().ToLowerInvariant();

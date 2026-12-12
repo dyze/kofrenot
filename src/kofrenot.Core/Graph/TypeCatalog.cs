@@ -26,6 +26,9 @@ public sealed class TypeCatalog
     /// <summary>A node with content: Markdown text, edited in its details.</summary>
     public static NodeType Note { get; } = new("note", "Note", [new FieldDefinition("body", "Body", FieldKind.Markdown)]);
 
+    /// <summary>A node with a grid of typed columns, edited in its details (<see cref="Sheets.Sheet"/>).</summary>
+    public static NodeType Sheet { get; } = new("sheet", "Sheet", [new FieldDefinition("grid", "Grid", FieldKind.Sheet)]);
+
     /// <summary>A node with a file of any size, imported and exported from its details.</summary>
     public static NodeType Dataset { get; } = new("dataset", "Dataset", [new FieldDefinition("file", "File", FieldKind.File)]);
 
@@ -35,7 +38,7 @@ public sealed class TypeCatalog
     /// <summary>How records of a file are imported as nodes (<see cref="MappingDefinition"/>): made in Imports, never chosen for a node.</summary>
     public static NodeType Mapping { get; } = new("mapping", "Mapping");
 
-    public static TypeCatalog BuiltIn { get; } = new([Generic, Note, Dataset, View, Mapping], [RelatesTo, Contains, IsA]);
+    public static TypeCatalog BuiltIn { get; } = new([Generic, Note, Sheet, Dataset, View, Mapping], [RelatesTo, Contains, IsA]);
 
     public IReadOnlyList<NodeType> NodeTypes { get; }
 

@@ -56,7 +56,7 @@ public sealed class MappingCodecTests
 
         var json = Json(change);
 
-        Assert.Equal((12, 10, 11, "editMapping"), ((int)json["format"]!, (int)json["oldestReader"]!, (int)json["oldestWriter"]!, (string)json["op"]!));
+        Assert.Equal((VaultFormat.Current, 10, 11, "editMapping"), ((int)json["format"]!, (int)json["oldestReader"]!, (int)json["oldestWriter"]!, (string)json["op"]!));
         Assert.Equal(
             $"{{\"node\":\"{node}\",\"source\":\"json\",\"nodeType\":\"book\",\"name\":[\"title_fr\",\"title\"],\"match\":\"isbn\",\"otherNames\":[\"original-title\"],"
             + "\"fields\":[{\"key\":\"isbn\",\"field\":\"isbn\"}],\"links\":[{\"key\":\"authors\",\"nodeType\":\"person\",\"linkType\":\"wrote\",\"reverse\":true}],\"replaces\":[]}",

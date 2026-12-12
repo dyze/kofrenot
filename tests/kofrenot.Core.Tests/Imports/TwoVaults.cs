@@ -23,7 +23,7 @@ internal sealed class TwoVaults
     /// <summary>Whether the source is a server vault: what is not here can be downloaded.</summary>
     public bool CanDownload { get; set; }
 
-    public VaultContent Content => new(version => version is NoteEdited ? Notes.ContainsKey(version.Id) : Files.Contains(version.Id), Notes.GetValueOrDefault, CanDownload);
+    public VaultContent Content => new(version => version is NoteEdited or SheetEdited ? Notes.ContainsKey(version.Id) : Files.Contains(version.Id), Notes.GetValueOrDefault, CanDownload);
 
     public static void Apply(KnowledgeGraph graph, IEnumerable<Change> changes)
     {
@@ -90,7 +90,7 @@ internal sealed class TwoVaults
         var write = plan.WriteFor(choose ?? (_ => RecordChoice.Import));
         foreach (var copy in write.Contents)
         {
-            if (copy.To is NoteEdited)
+            if (copy.To is NoteEdited or SheetEdited)
             {
                 Notes[copy.To.Id] = Notes[copy.From.Id];
             }

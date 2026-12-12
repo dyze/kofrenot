@@ -120,9 +120,9 @@ public sealed class CustomNodeTypesTests
     }
 
     [Fact]
-    public void TheBuiltInTypesWithContent_AreNoteDatasetAndView()
+    public void TheBuiltInTypesWithContent_AreNoteSheetDatasetAndView()
     {
-        Assert.Equal(["note", "dataset", "view"], TypeCatalog.BuiltIn.NodeTypes.Where(type => type.HasContent).Select(type => type.Id));
+        Assert.Equal(["note", "sheet", "dataset", "view"], TypeCatalog.BuiltIn.NodeTypes.Where(type => type.HasContent).Select(type => type.Id));
         Assert.Equal(FieldKind.Markdown, Assert.Single(TypeCatalog.Note.Fields).Kind);
     }
 

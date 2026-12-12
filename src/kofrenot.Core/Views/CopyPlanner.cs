@@ -59,6 +59,7 @@ public sealed class CopyPlanner(KnowledgeGraph graph, string linkType, TimeProvi
             }
 
             ContentEdited? latest = graph.NoteVersionsOf(original.Id) is [.., var note] ? note
+                : graph.SheetVersionsOf(original.Id) is [.., var sheet] ? sheet
                 : graph.DatasetVersionsOf(original.Id) is [.., var dataset] ? dataset
                 : null;
             if (latest is null)
@@ -75,6 +76,7 @@ public sealed class CopyPlanner(KnowledgeGraph graph, string linkType, TimeProvi
             ContentEdited version = latest switch
             {
                 DatasetEdited file => new DatasetEdited(Guid.NewGuid(), now, copy, file.File, []),
+                SheetEdited => new SheetEdited(Guid.NewGuid(), now, copy, []),
                 _ => new NoteEdited(Guid.NewGuid(), now, copy, []),
             };
             contents.Add(new ContentCopy(latest, version));

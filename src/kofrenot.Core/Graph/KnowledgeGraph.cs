@@ -26,6 +26,7 @@ public sealed class KnowledgeGraph
     private readonly HashSet<Guid> _removals = [];
     private readonly RemovableChanges<NodePinned> _pins;
     private readonly NodeVersions<NoteEdited> _notes = new();
+    private readonly NodeVersions<SheetEdited> _sheets = new();
     private readonly NodeVersions<DatasetEdited> _datasets = new();
     private readonly NodeVersions<ViewEdited> _views = new();
     private readonly NodeVersions<MappingEdited> _mappings = new();
@@ -92,6 +93,7 @@ public sealed class KnowledgeGraph
         ChangesRemoved removal => Remove(removal),
         NodePinned pin => _pins.Add(pin),
         NoteEdited version => _notes.Add(version),
+        SheetEdited version => _sheets.Add(version),
         DatasetEdited version => _datasets.Add(version),
         ViewEdited version => _views.Add(version),
         MappingEdited version => _mappings.Add(version),
@@ -114,6 +116,9 @@ public sealed class KnowledgeGraph
     /// </summary>
     public IReadOnlyList<NoteEdited> NoteVersionsOf(Guid node) => _notes.Current(node);
 
+    /// <summary>The current grid versions of a sheet, oldest first, as <see cref="NoteVersionsOf"/>.</summary>
+    public IReadOnlyList<SheetEdited> SheetVersionsOf(Guid node) => _sheets.Current(node);
+
     /// <summary>The current file versions of a dataset, oldest first, as <see cref="NoteVersionsOf"/>.</summary>
     public IReadOnlyList<DatasetEdited> DatasetVersionsOf(Guid node) => _datasets.Current(node);
 
@@ -123,9 +128,9 @@ public sealed class KnowledgeGraph
     /// <summary>The current definitions of a mapping, oldest first, as <see cref="NoteVersionsOf"/>.</summary>
     public IReadOnlyList<MappingEdited> MappingVersionsOf(Guid node) => _mappings.Current(node);
 
-    /// <summary>Every content version of a node (its texts, files, view or mapping definitions), whatever they replace: its history.</summary>
+    /// <summary>Every content version of a node (its texts, grids, files, view or mapping definitions), whatever they replace: its history.</summary>
     public IEnumerable<ContentEdited> ContentHistoryOf(Guid node) =>
-        _notes.Of(node).Concat<ContentEdited>(_datasets.Of(node)).Concat(_views.Of(node)).Concat(_mappings.Of(node));
+        _notes.Of(node).Concat<ContentEdited>(_sheets.Of(node)).Concat(_datasets.Of(node)).Concat(_views.Of(node)).Concat(_mappings.Of(node));
 
     /// <summary>
     /// The current names of the vault, oldest first: none before it is named, one, or several when

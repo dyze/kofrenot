@@ -49,7 +49,7 @@ internal sealed class NodeTypeSets
     }
 
     /// <summary>
-    /// The type shown: its type with content (a note, a dataset or a view) if it has one, else its
+    /// The type shown: its type with content (a note, a sheet, a dataset or a view) if it has one, else its
     /// latest; <see cref="TypeCatalog.Generic"/> when it has none left.
     /// </summary>
     public string Shown(Node added, Func<string, bool> isRemoved, Func<string, bool> hasContent)

@@ -11,6 +11,9 @@ public enum VersionKind
     /// <summary>A note's text: not read to list it.</summary>
     Text,
 
+    /// <summary>A sheet's grid: not read to list it.</summary>
+    Sheet,
+
     /// <summary>A dataset's file.</summary>
     File,
 
@@ -38,6 +41,7 @@ public sealed record HistoryEntry(Guid Id, DateTimeOffset At, VersionKind Kind, 
     public string What => Field ?? Kind switch
     {
         VersionKind.Text => "Text",
+        VersionKind.Sheet => "Grid",
         VersionKind.File => "File",
         VersionKind.View => "Definition",
         VersionKind.Name => "Name",
@@ -74,7 +78,7 @@ public static class NodeHistory
 
     private static IEnumerable<HistoryEntry> Contents(KnowledgeGraph graph, Node node)
     {
-        var current = graph.NoteVersionsOf(node.Id).Concat<ContentEdited>(graph.DatasetVersionsOf(node.Id)).Concat(graph.ViewVersionsOf(node.Id)).Concat(graph.MappingVersionsOf(node.Id))
+        var current = graph.NoteVersionsOf(node.Id).Concat<ContentEdited>(graph.SheetVersionsOf(node.Id)).Concat(graph.DatasetVersionsOf(node.Id)).Concat(graph.ViewVersionsOf(node.Id)).Concat(graph.MappingVersionsOf(node.Id))
             .Select(version => version.Id).ToHashSet();
         return graph.ContentHistoryOf(node.Id).Select(version => Entry(version, version.Id, version.At, KindOf(version), field: null, LabelOf(version, graph), current));
     }
@@ -109,6 +113,7 @@ public static class NodeHistory
     private static VersionKind KindOf(ContentEdited version) => version switch
     {
         NoteEdited => VersionKind.Text,
+        SheetEdited => VersionKind.Sheet,
         DatasetEdited => VersionKind.File,
         _ => VersionKind.View,
     };

@@ -35,6 +35,7 @@ internal sealed partial record ChangeData(
     ChangeData.FieldData? Field = null,
     ChangeData.PlaceData? Place = null,
     ChangeData.MappingData? Mapping = null,
+    ChangeData.NoteData? Sheet = null,
     int? OldestReader = null,
     int? OldestWriter = null)
 {
@@ -45,6 +46,7 @@ internal sealed partial record ChangeData(
     private const string RemoveOp = "remove";
     private const string NodePinnedOp = "pinNode";
     private const string NoteEditedOp = "editNote";
+    private const string SheetEditedOp = "editSheet";
     private const string DatasetEditedOp = "editDataset";
     private const string ViewEditedOp = "editView";
     private const string MappingEditedOp = "editMapping";
@@ -73,6 +75,7 @@ internal sealed partial record ChangeData(
         ChangesRemoved removal => new(VaultFormat.Current, RemoveOp, removal.At, Removes: [.. removal.Removes]),
         NodePinned pin => new(VaultFormat.Current, NodePinnedOp, pin.At, Pin: new PinData(pin.Node)),
         NoteEdited note => new(VaultFormat.Current, NoteEditedOp, note.At, Note: new NoteData(note.Node, [.. note.Replaces])),
+        SheetEdited sheet => new(VaultFormat.Current, SheetEditedOp, sheet.At, Sheet: new NoteData(sheet.Node, [.. sheet.Replaces])),
         DatasetEdited dataset => new(VaultFormat.Current, DatasetEditedOp, dataset.At, Dataset: new DatasetData(dataset.Node, FileData.From(dataset.File), [.. dataset.Replaces])),
         ViewEdited view => new(VaultFormat.Current, ViewEditedOp, view.At, View: ViewData.From(view)),
         MappingEdited mapping => new(VaultFormat.Current, MappingEditedOp, mapping.At, Mapping: MappingData.From(mapping)),
@@ -123,6 +126,7 @@ internal sealed partial record ChangeData(
             RemoveOp when Removes is { Count: > 0 } => new ChangesRemoved(id, At, Removes),
             NodePinnedOp when Pin is not null && Pin.Node != Guid.Empty => new NodePinned(id, At, Pin.Node),
             NoteEditedOp when Note is { Replaces: not null } && Note.Node != Guid.Empty => new NoteEdited(id, At, Note.Node, Note.Replaces),
+            SheetEditedOp when Sheet is { Replaces: not null } && Sheet.Node != Guid.Empty => new SheetEdited(id, At, Sheet.Node, Sheet.Replaces),
             DatasetEditedOp when Dataset is { File: { } file, Replaces: { } replaces } && Dataset.Node != Guid.Empty && IsComplete(file)
                 => new DatasetEdited(id, At, Dataset.Node, file.ToFile(), replaces),
             ViewEditedOp when View is { Replaces: { } replaces } && View.Node != Guid.Empty && View.ToDefinition() is { } definition
@@ -188,7 +192,7 @@ internal sealed partial record ChangeData(
     /// <summary><c>"pin": { "node": "…" }</c></summary>
     internal sealed record PinData(Guid Node);
 
-    /// <summary><c>"note": { "node": "…", "replaces": ["…"] }</c>; the content is in the file named by the change id.</summary>
+    /// <summary><c>"note": { "node": "…", "replaces": ["…"] }</c> (a sheet's: <c>"sheet"</c>); the content is in the file named by the change id.</summary>
     internal sealed record NoteData(Guid Node, List<Guid>? Replaces);
 
     /// <summary>

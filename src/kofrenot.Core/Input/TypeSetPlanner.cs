@@ -15,13 +15,13 @@ public enum TypeSetProblem
 /// Adds <see cref="Type"/> to the types of <see cref="Node"/>, or takes it out (<see cref="IsAdded"/>
 /// false); <see cref="Changes"/> is empty when it cannot (<see cref="Problem"/>).
 /// </summary>
-/// <param name="Hidden">What the node shows now and will no longer show (its note's text, its dataset's file, what its view shows), and how to show it again; null when nothing is hidden.</param>
+/// <param name="Hidden">What the node shows now and will no longer show (its note's text, its sheet's grid, its dataset's file, what its view shows), and how to show it again; null when nothing is hidden.</param>
 public sealed record TypeSetPlan(Node Node, NodeType Type, bool IsAdded, TypeSetProblem Problem, IReadOnlyList<Change> Changes, string? Hidden = null);
 
 /// <summary>
 /// Turns a type added to a node, or taken out, into its changes. A node has a set of types, each
 /// bringing its fields; <see cref="TypeCatalog.Generic"/> is what a node with no other type is, so
-/// adding a type takes it out. A node has one type with content (a note, a dataset, a view) at
+/// adding a type takes it out. A node has one type with content (a note, a sheet, a dataset, a view) at
 /// most: adding one takes out the other. Nothing is lost, as a vault only grows: the content of a
 /// type taken out stays in the vault, hidden, and shows again when the node takes that type back.
 /// </summary>
@@ -66,6 +66,8 @@ public sealed class TypeSetPlanner(KnowledgeGraph graph, TimeProvider? clock = n
     {
         _ when node.Type == TypeCatalog.Note.Id && graph.NoteVersionsOf(node.Id).Count > 0 =>
             "Its text is hidden; making it a note again shows it.",
+        _ when node.Type == TypeCatalog.Sheet.Id && graph.SheetVersionsOf(node.Id).Count > 0 =>
+            "Its grid is hidden; making it a sheet again shows it.",
         _ when node.Type == TypeCatalog.Dataset.Id && graph.DatasetVersionsOf(node.Id) is [.., var latest] =>
             $"Its file {latest.File.Name} is hidden; making it a dataset again shows it.",
         _ when node.Type == TypeCatalog.View.Id && graph.ViewVersionsOf(node.Id).Count > 0 =>

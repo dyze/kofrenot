@@ -46,7 +46,7 @@ internal sealed class VaultNodeWrites(KnowledgeGraph source, VaultContent source
         if (LatestOf(node) is { } latest)
         {
             plan.AddContent(latest, node.Id, []);
-            plan.Details.Add(latest is DatasetEdited dataset ? $"file: {dataset.File.Name}" : "note");
+            plan.Details.Add(latest is DatasetEdited dataset ? $"file: {dataset.File.Name}" : NameOfContent(latest));
         }
 
         AddDefinition(plan, node, node.Id, []);
@@ -111,11 +111,17 @@ internal sealed class VaultNodeWrites(KnowledgeGraph source, VaultContent source
     // A new note or file version when the latest here is another; a note not here is replaced.
     private void UpdateContent(Builder plan, ContentEdited latest, Node found)
     {
-        IReadOnlyList<ContentEdited> versions = latest is DatasetEdited ? target.DatasetVersionsOf(found.Id) : target.NoteVersionsOf(found.Id);
+        IReadOnlyList<ContentEdited> versions = latest switch
+        {
+            DatasetEdited => target.DatasetVersionsOf(found.Id),
+            SheetEdited => target.SheetVersionsOf(found.Id),
+            _ => target.NoteVersionsOf(found.Id),
+        };
         var isSame = (latest, versions) switch
         {
             (DatasetEdited file, [DatasetEdited here]) => file.File.Sha256 == here.File.Sha256,
-            (NoteEdited, [NoteEdited here]) => targetContent.NoteText(here.Id) is { } text && SourceContent.Has(latest) && text == SourceContent.NoteText(latest.Id),
+            (NoteEdited, [NoteEdited here]) => IsSameText(here, latest),
+            (SheetEdited, [SheetEdited here]) => IsSameText(here, latest),
             _ => false,
         };
         if (isSame)
@@ -128,16 +134,27 @@ internal sealed class VaultNodeWrites(KnowledgeGraph source, VaultContent source
         {
             (DatasetEdited file, [.., DatasetEdited here]) => $"file: {here.File.Name} → {file.File.Name}",
             (DatasetEdited file, _) => $"+ file: {file.File.Name}",
-            (_, []) => "+ note",
-            _ => "note changed",
+            (_, []) => $"+ {NameOfContent(latest)}",
+            _ => $"{NameOfContent(latest)} changed",
         });
     }
+
+    private bool IsSameText(ContentEdited here, ContentEdited latest) =>
+        targetContent.NoteText(here.Id) is { } text && SourceContent.Has(latest) && text == SourceContent.NoteText(latest.Id);
+
+    private static string NameOfContent(ContentEdited version) => version switch
+    {
+        DatasetEdited => "file",
+        SheetEdited => "sheet",
+        _ => "note",
+    };
 
     private IEnumerable<FieldSet> ValuesOf(Node node) =>
         source.FieldsOf(node.Id).Select(field => field.Shown).Where(value => value.Value is not null || value.File is not null);
 
     private ContentEdited? LatestOf(Node node) =>
         source.NoteVersionsOf(node.Id) is [.., var note] ? note
+        : source.SheetVersionsOf(node.Id) is [.., var sheet] ? sheet
         : source.DatasetVersionsOf(node.Id) is [.., var dataset] ? dataset
         : null;
 
@@ -172,10 +189,13 @@ internal sealed class VaultNodeWrites(KnowledgeGraph source, VaultContent source
 
         public void AddContent(ContentEdited latest, Guid node, IReadOnlyList<Guid> replaces)
         {
-            ContentEdited version = latest is DatasetEdited file
-                ? new DatasetEdited(Guid.NewGuid(), writes.At, node, file.File, replaces)
-                : new NoteEdited(Guid.NewGuid(), writes.At, node, replaces);
-            Copy(latest, version, latest is DatasetEdited ? "file" : "note");
+            ContentEdited version = latest switch
+            {
+                DatasetEdited file => new DatasetEdited(Guid.NewGuid(), writes.At, node, file.File, replaces),
+                SheetEdited => new SheetEdited(Guid.NewGuid(), writes.At, node, replaces),
+                _ => new NoteEdited(Guid.NewGuid(), writes.At, node, replaces),
+            };
+            Copy(latest, version, NameOfContent(latest));
             Changes.Add(version);
         }
 

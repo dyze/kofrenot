@@ -18,7 +18,7 @@ Everything is a **node**, and nodes are joined by **links**.
 
 - A node has a type, a name and a creation date. Later types add their own properties: notes and files will be node types.
 - A link has a type and joins two nodes. A link type has a name and aliases ("relates to", "related to"); it is symmetric, or directed with an inverse name ("written by" / "wrote").
-- Types are extensible: 0.4 has four built-in node types (*generic*, *note*, *dataset*, *view*) and three link types (*relates to*, *contains*, *is a*); the user's own link types since 0.7, node types since 0.11, with composition (below).
+- Types are extensible: 0.4 has four built-in node types (*generic*, *note*, *dataset*, *view*; *sheet* since 0.18) and three link types (*relates to*, *contains*, *is a*); the user's own link types since 0.7, node types since 0.11, with composition (below).
 
 ### Composition: types made of fields
 Since 0.11 (how: [Types and fields](ARCHITECTURE.md#types-and-fields)). A node type is a list of fields, each of a kind; built-in and user types are made the same way.
@@ -28,14 +28,15 @@ field kind (code)                 field (vault)               type (vault)
 Text · Number · Date · Url    ─►  "Birth date" : Date   ─►    Person  = Birth date + Website
 Checkbox · Choice                 "Website"    : Url          Note    = Body (Markdown)
 Markdown · File · View def.       "Body"       : Markdown     Dataset = File (File)
+Sheet                                                         Sheet   = Grid (Sheet)
 
 a node's fields = the fields of each of its types  +  its own fields
 ```
 
 | Topic | Decision |
 | --- | --- |
-| Field kinds | The only part in code, each written once: Text, Number, Date, Url, Checkbox, Choice, and Image (its file stored as a dataset's, its thumbnail synced); Markdown, File and View definition are today's content |
-| Types | A name, an icon, a colour and a list of fields; *generic*, *note*, *dataset* and *view* are built-in field lists, shipped with kofrenot |
+| Field kinds | The only part in code, each written once: Text, Number, Date, Url, Checkbox, Choice, and Image (its file stored as a dataset's, its thumbnail synced); Markdown, File, View definition and Sheet (since 0.18) are content |
+| Types | A name, an icon, a colour and a list of fields; *generic*, *note*, *sheet*, *dataset* and *view* are built-in field lists, shipped with kofrenot |
 | Several types | A node has a set of types (Frank Herbert: *Person* and *Author*), each bringing its fields; added on two devices, both are kept, no conflict |
 | A node's own fields | Any node can have fields of its own, beside its types'. One exists only while it has a value; it is not a choice (a choice needs its options, from a type) |
 | Choice | One option, written as its text |
@@ -47,7 +48,7 @@ a node's fields = the fields of each of its types  +  its own fields
 | Values | Small values (text, number, date, url, checkbox, choice) are metadata, always local and searchable offline; an image, a Markdown text and a File stay content, fetched on demand (an image's thumbnail synced) |
 | Links | A value that names another node is a link, not a field. A link has **qualifiers**: fields of the same kinds, defined by its link type (built-in ones included) or its own, on the link's id whichever way it is read (since 0.16, format 11: [QUALIFIERS-CONCEPT.md](QUALIFIERS-CONCEPT.md)) |
 | Filled in | A node's details (Windows); in the input box later |
-| Content types | A node has one type with content (*note*, *dataset*, *view*) at most; adding one takes the other out, hiding its content, not deleting it |
+| Content types | A node has one type with content (*note*, *sheet*, *dataset*, *view*) at most; adding one takes the other out, hiding its content, not deleting it |
 
 **Existing vaults: format 8.** New changes (fields, types, values, a set of types) break older kofrenots, so the format goes from 7 to 8. Nothing is rewritten: a node's type is read as a set of one, `editNote`, `editDataset` and `editView` versions as the values of their built-in type's field, `retypeNode` as replacing the type it was added with (two made apart: both kept). A vault is upgraded after the usual question; from then on kofrenot 0.10, on Windows and Android, closes it and asks to be updated, for every member of a shared vault too. The server does not read the format.
 
@@ -134,6 +135,7 @@ What each version contains: [ROADMAP.md](../ROADMAP.md).
 | Security | AES-256-GCM, random master key wrapped by a pass-phrase key (PBKDF2-SHA256); optionally remembered by Windows (DPAPI) |
 | Notes | A node type; content in Markdown, each save a new version (since 0.2); task lists as Markdown task lines (`- [ ]`), shown as checkboxes (since 0.8) |
 | Content on demand | Content files are in the vault folder on every device (the sync tool copies them); kofrenot reads one only when needed: a note shown, a dataset exported (since 0.3). A server vault downloads notes' and datasets' files when first needed, thumbnails with the sync (since 0.8) |
+| Sheets | A node type holding a grid of typed columns (text, number, date, checkbox, web address), each save a new version, content as a note's; no formulas; edited on Windows, read on Android (since 0.18) |
 | Datasets | A node type holding one file of any size, each import a new version; encrypted in 1 MB chunks, so memory use does not depend on the size (since 0.3) |
 | Server | A generic, blind, write-once store of files with accounts and members, on Linux, knowing nothing of kofrenot so other apps can use it, in its own repository ([kofreserver](https://github.com/dyze/kofreserver)); no email, the admin approves accounts in a JSON file (since 0.6) |
 | Sharing | Complete server vaults, with roles reader, writer and one owner; removing a member rotates the vault key (since 0.7) |

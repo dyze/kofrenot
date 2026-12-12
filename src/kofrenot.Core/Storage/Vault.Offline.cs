@@ -4,7 +4,7 @@ namespace Kofrenot.Core.Storage;
 
 /// <summary>
 /// Kept offline: a server vault downloads ahead the content of the nodes this device keeps offline
-/// (their notes' text and datasets' files, the current versions), so it is readable without the server.
+/// (their notes' text, sheets' grids and datasets' files, the current versions), so it is readable without the server.
 /// </summary>
 public sealed partial class Vault
 {
@@ -41,5 +41,5 @@ public sealed partial class Vault
     }
 
     private IEnumerable<ContentEdited> ContentOf(Guid node) =>
-        Graph.NoteVersionsOf(node).Cast<ContentEdited>().Concat(Graph.DatasetVersionsOf(node));
+        Graph.NoteVersionsOf(node).Cast<ContentEdited>().Concat(Graph.SheetVersionsOf(node)).Concat(Graph.DatasetVersionsOf(node));
 }

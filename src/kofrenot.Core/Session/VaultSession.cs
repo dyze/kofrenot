@@ -5,6 +5,7 @@ using Kofrenot.Core.Graph;
 using Kofrenot.Core.Input;
 using Kofrenot.Core.Logging;
 using Kofrenot.Core.Server;
+using Kofrenot.Core.Sheets;
 using Kofrenot.Core.Settings;
 using Kofrenot.Core.Storage;
 using Kofrenot.Core.Views;
@@ -330,7 +331,7 @@ public sealed partial class VaultSession : IDisposable
             {
                 var state = vault.StateOf(version.Id);
                 _log.Warn("Action", $"Cannot {action}: content {version.Id} not here ({state.Level})");
-                ask.Tell($"Cannot {action}.\n\n{state.Describe(version is DatasetEdited ? "the file" : "the note")}");
+                ask.Tell($"Cannot {action}.\n\n{state.Describe(version switch { DatasetEdited => "the file", SheetEdited => "the sheet", _ => "the note" })}");
                 return false;
             }
         }
@@ -431,7 +432,7 @@ public sealed partial class VaultSession : IDisposable
     /// <param name="source">Another vault the content is read from (downloaded there first when needed); null: the open one.</param>
     private async Task<bool> WriteWithContents(ISessionQuestions ask, IReadOnlyList<ContentCopy> contents, IReadOnlyList<Change> changes, string verb, string action, Vault? source = null)
     {
-        if (Current is not { } vault || !CanWrite(ask) || !await Fetch(ask, source ?? vault, contents.Select(copy => copy.From).ToList(), verb))
+        if (Current is not { } vault || !CanWrite(ask, vault, changes) || !await Fetch(ask, source ?? vault, contents.Select(copy => copy.From).ToList(), verb))
         {
             return false;
         }
@@ -454,6 +455,38 @@ public sealed partial class VaultSession : IDisposable
     public bool SaveNote(ISessionQuestions ask, NoteEdited version, string content) =>
         Current is { } vault
         && Append(ask, vault, [], version.Replaces.Count > 1 ? $"Note saved (a conflict of {version.Replaces.Count} versions resolved)" : "Note saved", [new NoteToSave(version, content)]);
+
+    /// <summary>Saves a sheet version with its grid, as <see cref="SaveNote"/> does a note's.</summary>
+    public bool SaveSheet(ISessionQuestions ask, SheetEdited version, Sheet sheet)
+    {
+        if (Current is not { } vault || !CanWrite(ask, vault, [version]))
+        {
+            return false;
+        }
+
+        try
+        {
+            vault.Save(version, sheet);
+            _log.Info("Action", version.Replaces.Count > 1 ? $"Sheet saved (a conflict of {version.Replaces.Count} versions resolved)" : "Sheet saved");
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            TellWriteFailed(ask, ex);
+            return false;
+        }
+        finally
+        {
+            KeepName();
+            Changed?.Invoke();
+        }
+    }
+
+    private void TellWriteFailed(ISessionQuestions ask, Exception ex)
+    {
+        _log.Error("Action", "Cannot write to the vault", ex);
+        ask.Tell($"Cannot write to the vault.\n\n{ex.Message}");
+    }
 
     /// <summary>Writes the changes, then the note versions (each content file, then its change).</summary>
     private bool Append(ISessionQuestions ask, Vault vault, IReadOnlyList<Change> changes, string action, IReadOnlyList<NoteToSave>? notes = null)
@@ -480,8 +513,7 @@ public sealed partial class VaultSession : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Error("Action", "Cannot write to the vault", ex);
-            ask.Tell($"Cannot write to the vault.\n\n{ex.Message}");
+            TellWriteFailed(ask, ex);
             return false;
         }
         finally

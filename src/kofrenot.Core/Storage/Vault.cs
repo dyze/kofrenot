@@ -1,6 +1,7 @@
 using Kofrenot.Core.Datasets;
 using Kofrenot.Core.Graph;
 using Kofrenot.Core.Logging;
+using Kofrenot.Core.Sheets;
 using Kofrenot.Core.Views;
 
 namespace Kofrenot.Core.Storage;
@@ -48,7 +49,7 @@ public sealed partial class Vault
     /// <summary>Change files skipped as unreadable (locked, still being copied) and not read since.</summary>
     public bool HasSkippedChanges => _reportedUnreadable.Any(id => !_read.ContainsKey(id));
 
-    /// <summary>The content of note versions, read on demand.</summary>
+    /// <summary>The content of note and sheet versions, read on demand.</summary>
     public NoteFiles Notes { get; }
 
     /// <summary>The files of dataset versions, read on demand.</summary>
@@ -60,7 +61,7 @@ public sealed partial class Vault
     /// <summary>Seals what is written next with a newer epoch's key (the vault was handed to another identity); the older keys still open the files written before.</summary>
     public void UseKeys(KeyRing keys) => _box.Keys = keys;
 
-    /// <summary>Whether the file of a note's or dataset's version is in the vault (it may arrive after its change).</summary>
+    /// <summary>Whether the file of a note's, sheet's or dataset's version is in the vault (it may arrive after its change).</summary>
     public bool HasContent(ContentEdited version) => version is DatasetEdited ? Datasets.Exists(version.Id) : Notes.Exists(version.Id);
 
     /// <summary>Opens a vault with its keys: the snapshot, then the change files it lacks.</summary>
@@ -108,6 +109,15 @@ public sealed partial class Vault
         Append(version);
     }
 
+    /// <summary>Saves a sheet version, as <see cref="Save(NoteEdited, string)"/> does a note's.</summary>
+    /// <exception cref="IOException">A file cannot be written.</exception>
+    public void Save(SheetEdited version, Sheet sheet)
+    {
+        EnsureCanWrite();
+        Notes.Write(version.Id, sheet.ToJson());
+        Append(version);
+    }
+
     /// <summary>
     /// Saves a dataset version: its files (<see cref="WriteDataset"/>), then its change. For a large
     /// file, call <see cref="WriteDataset"/> off this thread, then <see cref="Append"/> the version.
@@ -145,7 +155,7 @@ public sealed partial class Vault
 
     /// <summary>
     /// Writes the files of copied content (<see cref="CopyPlan.Contents"/>), not their changes: a
-    /// note's text, or a dataset's file sealed again (with its thumbnail) under the new version.
+    /// note's text or a sheet's grid, or a dataset's file sealed again (with its thumbnail) under the new version.
     /// It changes nothing in memory, so it can run off the thread using the vault; then append
     /// <see cref="CopyPlan.Changes"/>.
     /// </summary>
@@ -163,7 +173,7 @@ public sealed partial class Vault
                     WriteDataset(dataset, () => from.Datasets.OpenRead(copy.From.Id), thumbnails);
                     break;
                 default:
-                    Notes.Write(copy.To.Id, from.Notes.Read(copy.From.Id) ?? throw new IOException($"Note version {copy.From.Id} is not in the vault"));
+                    Notes.Write(copy.To.Id, from.Notes.Read(copy.From.Id) ?? throw new IOException($"Content version {copy.From.Id} is not in the vault"));
                     break;
             }
         }

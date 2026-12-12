@@ -15,6 +15,7 @@ public class VaultFormatTests
         Assert.Equal("0.14", VaultFormat.Since(10));
         Assert.Equal("0.16", VaultFormat.Since(11));
         Assert.Equal("0.17", VaultFormat.Since(12));
+        Assert.Equal("0.18", VaultFormat.Since(13));
         Assert.NotEmpty(VaultFormat.Since(VaultFormat.Current));
     }
 

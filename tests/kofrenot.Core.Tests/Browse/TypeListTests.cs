@@ -15,8 +15,8 @@ public sealed class TypeListTests
 
         var lines = TypeList.NodeTypes(_graph);
 
-        Assert.Equal(["Dataset", "Generic", "Note", "View", "Book", "Person"], lines.Select(line => line.Name));
-        Assert.All(lines.Take(4), line => Assert.True(line.IsBuiltIn));
+        Assert.Equal(["Dataset", "Generic", "Note", "Sheet", "View", "Book", "Person"], lines.Select(line => line.Name));
+        Assert.All(lines.Take(5), line => Assert.True(line.IsBuiltIn));
         Assert.Equal("Fields: Born (date), Email (email)", lines.Single(line => line.Name == "Person").Detail);
         Assert.False(lines.Single(line => line.Name == "Person").IsBuiltIn);
         Assert.Equal("No fields", lines.Single(line => line.Name == "Book").Detail);

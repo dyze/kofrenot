@@ -75,6 +75,17 @@ public sealed class PhoneSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task ASheetsGrid_IsLeftToWindows()
+    {
+        await AddLaptopsVaultAsync();
+
+        var version = new SheetEdited(Guid.NewGuid(), Start, Guid.NewGuid(), []);
+
+        Assert.False(_phone.Session.SaveSheet(_phone.Ask, version, Sheet.Empty));
+        Assert.False(_phone.Vault.HasContent(version));
+    }
+
+    [Fact]
     public async Task ChangesOfAnotherDevice_AreRead_AfterASync()
     {
         await AddLaptopsVaultAsync();

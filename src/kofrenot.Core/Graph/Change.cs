@@ -133,7 +133,7 @@ public sealed record ChangesRemoved(Guid Id, DateTimeOffset At, IReadOnlyList<Gu
 public sealed record NodePinned(Guid Id, DateTimeOffset At, Guid Node) : Change(Id, At);
 
 /// <summary>
-/// A new version of the content of <see cref="Node"/>: a note's text or a dataset's file, kept in a
+/// A new version of the content of <see cref="Node"/>: a note's text, a sheet's grid or a dataset's file, kept in a
 /// file of its own named by <see cref="Change.Id"/> and read only when needed; a view's or a mapping's
 /// definition, small, kept in the change. <see cref="Replaces"/>
 /// are the versions it was written over (none for the first). Two versions replacing the same one,
@@ -143,6 +143,10 @@ public abstract record ContentEdited(Guid Id, DateTimeOffset At, Guid Node, IRea
 
 /// <summary>A new version of a note's Markdown text.</summary>
 public sealed record NoteEdited(Guid Id, DateTimeOffset At, Guid Node, IReadOnlyList<Guid> Replaces)
+    : ContentEdited(Id, At, Node, Replaces);
+
+/// <summary>A new version of a sheet's grid, kept in a file of its own as a note's text is (since format 13).</summary>
+public sealed record SheetEdited(Guid Id, DateTimeOffset At, Guid Node, IReadOnlyList<Guid> Replaces)
     : ContentEdited(Id, At, Node, Replaces);
 
 /// <summary>A new version of a dataset's file; <see cref="File"/> describes it, so it is known without reading it.</summary>
