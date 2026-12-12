@@ -13,6 +13,10 @@
       <Setter Property="BorderThickness" Value="0,0,0,1" />
       <Setter Property="BorderBrush" Value="{StaticResource ChipStroke}" />
     </Style>
+    <Style Selector="TextBlock.link">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
     <!-- A chip of the trail: a 48 dp target around a small chip; the current one bold, not tapped. -->
     <Style Selector="Button.trail">
       <Setter Property="Padding" Value="2,0" />

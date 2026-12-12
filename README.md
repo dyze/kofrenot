@@ -81,6 +81,7 @@ Both apps share the same vaults and the same core; each shows its own set of fea
 | Notes: edit | ✔ editor with a Markdown toolbar and a task list editor, checked items collapsed | ✔ Markdown text (no toolbar), task list editor, checked items collapsed (no reordering) |
 | Notes: resolve a conflict | ✔ keep one, or merge by hand | ✔ keep one, or merge by hand |
 | Sheets: edit | ✔ cells, columns and rows; a conflict resolved by keeping one version | — read only, as a table |
+| Sheets: open a web address | ✔ **↗** in its cell, or its right-click menu | ✔ a tap on it |
 | Sheets: import a text (clipboard, CSV file), with a preview | ✔ **Import text…**, **Ctrl+V** | — |
 | Datasets: add files | ✔ creation screen, drop zone, drop on a tree, **Paste** (files or an image copied); folders as a hierarchy | ✔ **＋**, with a preview; a photo or video taken |
 | Import destination: under a node of a tree, the last one kept per vault, or no parent | ✔ drop zone | ✔ **＋** and the share sheet (files and text) |
@@ -226,6 +227,7 @@ A sheet is a grid under named columns, each holding **text**, **numbers**, **dat
 
 - **+ Column** asks its name and kind, **+ Row** adds an empty row.
 - A cell is edited in place (a double-click or typing); a value that does not fit its column is refused, and says why. A checkbox is ticked by a click.
+- A web address has **↗** beside it (also **Open address** in its right-click menu): it opens in your browser. On Android, a tap on the address does.
 - A right-click on a cell or a header renames, moves or removes its column, or changes its type; on a cell, moves or removes its row too. Removing asks first, as does a change of type that would empty values that do not fit it.
 - It is saved as a note is (**Ctrl+S**, the save button, or by leaving it), each save a new version. Edited on two devices before they synced, the latest is shown and one version can be kept.
 

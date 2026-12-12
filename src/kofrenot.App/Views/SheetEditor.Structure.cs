@@ -38,7 +38,7 @@ public partial class SheetEditor
         Cells.Columns.Clear();
         foreach (var (column, index) in sheet.Columns.Select((column, index) => (column, index)))
         {
-            Cells.Columns.Add(ColumnOf(column, index));
+            Cells.Columns.Add(column.Kind == FieldKind.Url ? AddressColumnOf(column, index) : ColumnOf(column, index));
         }
 
         Cells.ItemsSource = sheet.Rows.Select((cells, row) => new SheetRowView(
@@ -46,18 +46,15 @@ public partial class SheetEditor
         ShowStatus();
     }
 
+    private static TextBlock HeaderOf(SheetColumn column) =>
+        new() { Text = column.Name, ToolTip = $"{new ColumnKindChoice(column.Kind)} · right-click to rename, change the type, move or remove" };
+
     private static DataGridColumn ColumnOf(SheetColumn column, int index)
     {
-        var header = new TextBlock { Text = column.Name, ToolTip = $"{new ColumnKindChoice(column.Kind)} · right-click to rename, change the type, move or remove" };
+        var header = HeaderOf(column);
         if (column.Kind != FieldKind.Checkbox)
         {
-            return new DataGridTextColumn
-            {
-                Header = header,
-                Binding = new Binding($"Cells[{index}].Value") { Mode = BindingMode.TwoWay },
-                ElementStyle = CellTextStyle,
-                MinWidth = 90,
-            };
+            return TextColumn(new DataGridTextColumn(), header, index);
         }
 
         // A template, so one click ticks it (a DataGridCheckBoxColumn needs two).
@@ -66,6 +63,26 @@ public partial class SheetEditor
         box.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
         box.SetValue(MinWidthProperty, 0.0);
         return new DataGridTemplateColumn { Header = header, CellTemplate = new DataTemplate { VisualTree = box }, MinWidth = 60 };
+    }
+
+    private AddressColumn AddressColumnOf(SheetColumn column, int index) =>
+        TextColumn(new AddressColumn(index, (Style)FindResource("FlatButton"), row => OpenAddress(Cells.Items.IndexOf(row), index)), HeaderOf(column), index);
+
+    private static T TextColumn<T>(T column, TextBlock header, int index) where T : DataGridTextColumn
+    {
+        column.Header = header;
+        column.Binding = new Binding($"Cells[{index}].Value") { Mode = BindingMode.TwoWay };
+        column.ElementStyle = CellTextStyle;
+        column.MinWidth = 90;
+        return column;
+    }
+
+    private void OpenAddress(int row, int column)
+    {
+        if (_sheet.LinkAt(row, column) is { } link)
+        {
+            LinkOpener.Open(Window.GetWindow(this), Log, link);
+        }
     }
 
     // A change of structure: the grid drawn again, saved later.
@@ -177,6 +194,12 @@ public partial class SheetEditor
 
         if (row is { } at)
         {
+            if (_sheet.LinkAt(at, column.Value) is not null)
+            {
+                Offer("Open address", true, () => OpenAddress(at, column.Value));
+                CellMenu.Items.Add(new Separator());
+            }
+
             Offer("Move row up", at > 0, () => Change(_sheet.MoveRow(at, -1), "Sheet row moved"));
             Offer("Move row down", at < _sheet.Rows.Count - 1, () => Change(_sheet.MoveRow(at, 1), "Sheet row moved"));
             Offer("Remove row…", true, () => RemoveRow(at));

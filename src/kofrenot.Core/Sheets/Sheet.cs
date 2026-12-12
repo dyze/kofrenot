@@ -109,6 +109,15 @@ public sealed class Sheet
     /// <summary>The row swapped with its neighbour, <paramref name="step"/> down; unchanged at an edge.</summary>
     public Sheet MoveRow(int row, int step) => CanMove(row, step, Rows.Count) ? new(Columns, Swapped(Rows, row, row + step)) : this;
 
+    /// <summary>
+    /// What a cell of a web address column opens; null for another column, an empty cell, or a value
+    /// that is not an address as the vault writes one (a local file, say).
+    /// </summary>
+    public Uri? LinkAt(int row, int column) =>
+        Columns[column].Kind == FieldKind.Url && FieldValue.IsValid(FieldKind.Url, Rows[row][column])
+            ? FieldValue.LinkOf(FieldKind.Url, Rows[row][column])
+            : null;
+
     /// <summary>The sheet with <paramref name="typed"/> in a cell, read as its column's kind; blank empties it.</summary>
     public CellInput SetCell(int row, int column, string typed)
     {

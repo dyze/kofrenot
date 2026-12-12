@@ -31,6 +31,17 @@ public class SheetKindTests
         Assert.Equal("1.5", Column("1.5").ChangeKind(0, FieldKind.Number, CultureInfo.GetCultureInfo("de-DE")).Sheet.Rows[0][0]);
 
     [Fact]
+    public void OnlyAWebAddressCell_Opens()
+    {
+        var sheet = Sheet.Parse(
+            """{"columns":[{"name":"a","kind":"url"},{"name":"b","kind":"text"}],"rows":[["https://a.org/x","https://a.org"],["",""],["file:///c:/x.exe",""],["C:\\x.exe",""]]}""")!;
+
+        Assert.Equal(new Uri("https://a.org/x"), sheet.LinkAt(0, 0));
+        Assert.Null(sheet.LinkAt(0, 1));
+        Assert.All([1, 2, 3], row => Assert.Null(sheet.LinkAt(row, 0)));
+    }
+
+    [Fact]
     public void AKindAColumnCannotHave_IsRefused() =>
         Assert.Throws<ArgumentException>(() => Column("a").ChangeKind(0, FieldKind.Image));
 }

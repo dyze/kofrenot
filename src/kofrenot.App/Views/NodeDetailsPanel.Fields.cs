@@ -81,7 +81,7 @@ public partial class NodeDetailsPanel
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 4, 0, 0) };
         if (field.Value is { } value && FieldValue.LinkOf(field.Kind, value) is { } link)
         {
-            actions.Children.Add(FieldButton("open", OpenTipOf(field.Kind), () => OpenLink(link)));
+            actions.Children.Add(FieldButton("open", OpenTipOf(field.Kind), () => LinkOpener.Open(Window.GetWindow(this), Log, link)));
         }
 
         if (canEdit && field.Kind == FieldKind.Date)
@@ -175,21 +175,6 @@ public partial class NodeDetailsPanel
         FieldKind.Phone => "Call this number",
         _ => "Open this address",
     };
-
-    // A web address, a mail to write, a map or a call: the link is the user's, it is not logged.
-    private void OpenLink(Uri link)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true });
-            Log.Info("Action", "Field link opened");
-        }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
-        {
-            Log.Warn("Action", $"Cannot open a field's address: {ex.Message}");
-            MessageDialog.Inform(Window.GetWindow(this), $"Cannot open this address: {ex.Message}");
-        }
-    }
 
     // An icon's button beside a field, as large as the details' own (pin, history); reached with Tab only
     // when it is the field's own way to set it (an image removed, a date chosen).

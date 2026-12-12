@@ -3,6 +3,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Kofrenot.Core.Fields;
 using Kofrenot.Core.Graph;
+using Kofrenot.Core.Logging;
 using Kofrenot.Core.Sheets;
 using Kofrenot.Core.Storage;
 
@@ -53,9 +54,34 @@ public sealed partial class NodePage
             {
                 var value = sheet.Rows[row][column];
                 var shown = value.Length == 0 ? string.Empty : FieldValue.Display(sheet.Columns[column].Kind, value);
-                Place(Cell(shown, isHeader: false), row + 1, column);
+                var cell = Cell(shown, isHeader: false);
+                if (sheet.LinkAt(row, column) is { } link)
+                {
+                    MakeLink(cell, link);
+                }
+
+                Place(cell, row + 1, column);
             }
         }
+    }
+
+    // Tapped, the address is handed to the browser; it is the user's, it is not logged.
+    private void MakeLink(Border cell, Uri link)
+    {
+        cell.Background = Brushes.Transparent;
+        cell.Child!.Classes.Add("link");
+        cell.Tapped += (_, _) =>
+        {
+            _shell.Services.Log.Info("Action", "Link opened");
+            try
+            {
+                _shell.Services.Chooser.OpenLink(link);
+            }
+            catch (Android.Content.ActivityNotFoundException)
+            {
+                ShowText("No app on this phone opens this address.");
+            }
+        };
     }
 
     private void Place(Control cell, int row, int column)

@@ -15,10 +15,10 @@ It covers kofrenot on Windows and on Android; versions before 0.9 ran on Windows
 
 ### Added
 - **Windows**
-  - **Sheets**: a new node type holding a grid of typed columns (text, number, date, checkbox, web address), edited in its details, each save a new version, with history and conflicts as notes ([README](README.md#sheets)).
+  - **Sheets**: a new node type holding a grid of typed columns (text, number, date, checkbox, web address), edited in its details, each save a new version, with history and conflicts as notes; a web address opened from its cell ([README](README.md#sheets)).
   - **Text imported into a sheet**, from the clipboard (**Ctrl+V** on the grid) or a CSV, TSV or text file, after a preview: separator and column names guessed and changeable, each column sent to the sheet's column of its name, a new one or nowhere, the kind of each new column, the values that do not fit marked ([README](README.md#sheets)).
 - **Android**
-  - **Sheets** shown as a table, read only ([README](README.md#sheets)).
+  - **Sheets** shown as a table, read only; a tap opens a web address ([README](README.md#sheets)).
   - **Several proposals** while typing, as on Windows: up to 5 listed under the search box, the one **Enter** accepts in bold (also in grey after the text); a tap accepts any ([README](README.md#on-android)).
   - **+ Link** beside a node's *Links*: a box typed after the node's name, as the Link box on Windows (`relates to Frank Herbert`, `written by Frank Herbert, Date 1965`), with labels, proposals and what **Enter** does under it; **Enter** shows the link's creation screen, a link there typed again updated with its qualifiers ([README](README.md#on-android)).
   - **Image viewer**: a tap on an image's thumbnail (a dataset's, or an image field's) shows it on the whole screen, downloaded first when not here; pinch or double tap to zoom, a finger to move it, **⋮** opens or shares it ([README](README.md#on-android)).
