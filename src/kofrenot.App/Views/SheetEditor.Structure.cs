@@ -21,10 +21,6 @@ public partial class SheetEditor
     private static IReadOnlyList<ColumnKindChoice> ColumnKinds { get; } =
         Sheet.Kinds.Select(kind => new ColumnKindChoice(kind)).ToList();
 
-    private sealed record ColumnKindChoice(FieldKind Kind)
-    {
-        public override string ToString() => Kind == FieldKind.Url ? "Web address" : Kind.ToString();
-    }
 
     private static Style CellTextStyle { get; } = new(typeof(TextBlock))
     {
@@ -52,7 +48,7 @@ public partial class SheetEditor
 
     private static DataGridColumn ColumnOf(SheetColumn column, int index)
     {
-        var header = new TextBlock { Text = column.Name, ToolTip = "Right-click to rename, move or remove" };
+        var header = new TextBlock { Text = column.Name, ToolTip = $"{new ColumnKindChoice(column.Kind)} · right-click to rename, change the type, move or remove" };
         if (column.Kind != FieldKind.Checkbox)
         {
             return new DataGridTextColumn
@@ -189,9 +185,40 @@ public partial class SheetEditor
 
         var index = column.Value;
         Offer("Rename column…", true, () => ShowColumnForm(index));
+        CellMenu.Items.Add(KindMenu(index));
         Offer("Move column left", index > 0, () => Change(_sheet.MoveColumn(index, -1), "Sheet column moved"));
         Offer("Move column right", index < _sheet.Columns.Count - 1, () => Change(_sheet.MoveColumn(index, 1), "Sheet column moved"));
         Offer("Remove column…", true, () => RemoveColumn(index));
+    }
+
+    private MenuItem KindMenu(int column)
+    {
+        var menu = new MenuItem { Header = "Change type" };
+        foreach (var kind in Sheet.Kinds)
+        {
+            var item = new MenuItem { Header = new ColumnKindChoice(kind).ToString(), IsChecked = kind == _sheet.Columns[column].Kind };
+            item.Click += (_, _) => ChangeKind(column, kind);
+            menu.Items.Add(item);
+        }
+
+        return menu;
+    }
+
+    // Values that do not fit the new kind are emptied: asked first.
+    private void ChangeKind(int column, FieldKind kind)
+    {
+        if (_sheet.Columns[column].Kind == kind)
+        {
+            return;
+        }
+
+        var change = _sheet.ChangeKind(column, kind);
+        var emptied = change.Emptied == 1 ? "1 value does not fit and will be emptied" : $"{change.Emptied} values do not fit and will be emptied";
+        var question = $"Change the column “{_sheet.Columns[column].Name}” to {new ColumnKindChoice(kind)}? {emptied}.";
+        if (change.Emptied == 0 || MessageDialog.Confirm(Window.GetWindow(this), question, "Change"))
+        {
+            Change(change.Sheet, "Sheet column type changed");
+        }
     }
 
     private void Offer(string header, bool isEnabled, Action act)

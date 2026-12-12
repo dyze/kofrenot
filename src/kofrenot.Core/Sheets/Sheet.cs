@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Kofrenot.Core.Fields;
 
@@ -8,6 +9,9 @@ public sealed record SheetColumn(string Name, FieldKind Kind);
 
 /// <summary>A cell typed: the sheet holding it, or why the value does not fit its column (<see cref="Sheet"/> is then null).</summary>
 public sealed record CellInput(Sheet? Sheet, string? Error);
+
+/// <summary>A column's kind changed: the sheet then, and the values that did not fit it, emptied.</summary>
+public sealed record KindChange(Sheet Sheet, int Emptied);
 
 /// <summary>
 /// The content of a sheet node: columns, and rows with a cell per column, written as a field's value
@@ -53,11 +57,7 @@ public sealed class Sheet
     public Sheet WithColumn(string name, FieldKind kind)
     {
         EnsureName(name);
-        if (!Kinds.Contains(kind))
-        {
-            throw new ArgumentException($"A column cannot hold a {FieldKinds.NameOf(kind)}", nameof(kind));
-        }
-
+        EnsureKind(kind);
         return new([.. Columns, new SheetColumn(name.Trim(), kind)], Rows.Select(row => (IReadOnlyList<string>)[.. row, string.Empty]).ToList());
     }
 
@@ -66,6 +66,30 @@ public sealed class Sheet
     {
         EnsureName(name, column);
         return new(Columns.Select((other, index) => index == column ? other with { Name = name.Trim() } : other).ToList(), Rows);
+    }
+
+    /// <summary>The column made to hold <paramref name="kind"/>: each value read as it, emptied when it does not fit.</summary>
+    /// <exception cref="ArgumentException">A kind a column cannot have.</exception>
+    public KindChange ChangeKind(int column, FieldKind kind, CultureInfo? culture = null)
+    {
+        EnsureKind(kind);
+        var emptied = 0;
+        var rows = Rows.Select(row =>
+        {
+            var cells = row.ToList();
+            var value = cells[column];
+            // One written as the vault writes this kind is kept: "1.5" is not read again as typed.
+            if (value.Length > 0 && !FieldValue.IsValid(kind, value))
+            {
+                var input = FieldValue.Parse(kind, value, culture: culture);
+                cells[column] = input.Value ?? string.Empty;
+                emptied += input.IsValid ? 0 : 1;
+            }
+
+            return (IReadOnlyList<string>)cells;
+        }).ToList();
+        var columns = Columns.Select((other, index) => index == column ? other with { Kind = kind } : other).ToList();
+        return new KindChange(new Sheet(columns, rows), emptied);
     }
 
     public Sheet WithoutColumn(int column) =>
@@ -143,6 +167,14 @@ public sealed class Sheet
         return rows.All(row => row is not null && row.Count == parsed.Count && row.All(cell => cell is not null))
             ? new Sheet(parsed, rows)
             : null;
+    }
+
+    private static void EnsureKind(FieldKind kind)
+    {
+        if (!Kinds.Contains(kind))
+        {
+            throw new ArgumentException($"A column cannot hold a {FieldKinds.NameOf(kind)}", nameof(kind));
+        }
     }
 
     private void EnsureName(string name, int? column = null)

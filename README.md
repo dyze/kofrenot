@@ -225,7 +225,7 @@ A sheet is a grid under named columns, each holding **text**, **numbers**, **dat
 
 - **+ Column** asks its name and kind, **+ Row** adds an empty row.
 - A cell is edited in place (a double-click or typing); a value that does not fit its column is refused, and says why. A checkbox is ticked by a click.
-- A right-click on a cell or a header renames, moves or removes its column; on a cell, its row too. Removing asks first.
+- A right-click on a cell or a header renames, moves or removes its column, or changes its type; on a cell, moves or removes its row too. Removing asks first, as does a change of type that would empty values that do not fit it.
 - It is saved as a note is (**Ctrl+S**, the save button, or by leaving it), each save a new version. Edited on two devices before they synced, the latest is shown and one version can be kept.
 
 There are no formulas. A sheet is found by its name, not by its cells. Android shows it, read only.
