@@ -8,6 +8,10 @@ It covers kofrenot on Windows and on Android; versions before 0.9 ran on Windows
 
 ## [Unreleased]
 
+## [0.18] - 2026-12-12
+
+*Sheets: typed grids that text is imported into, and an Android app much closer to Windows.*
+
 > ⚠ **Vault format 13** (for sheets). Consequences:
 > - Each vault asks once, when it opens, to be upgraded; until you agree, this kofrenot does not use it.
 > - Once upgraded, **kofrenot 0.17 and 0.16 still open and change it, on Windows and Android**: they show a sheet as a node of an unknown type, without its grid. **kofrenot 0.15 opens it read only; 0.14 and older no longer open it.** Update kofrenot on all your devices, and ask the members of a shared vault to update theirs, before upgrading.
@@ -534,7 +538,8 @@ It covers kofrenot on Windows and on Android; versions before 0.9 ran on Windows
 - **Update check** once a day against GitHub releases, switchable in About.
 - **Installer and portable zip** (`build\installer.cmd`), self-contained.
 
-[Unreleased]: https://github.com/dyze/kofrenot/compare/0.17...HEAD
+[Unreleased]: https://github.com/dyze/kofrenot/compare/0.18...HEAD
+[0.18]: https://github.com/dyze/kofrenot/compare/0.17...0.18
 [0.17]: https://github.com/dyze/kofrenot/compare/0.16...0.17
 [0.16]: https://github.com/dyze/kofrenot/compare/0.15...0.16
 [0.15]: https://github.com/dyze/kofrenot/compare/0.14...0.15
