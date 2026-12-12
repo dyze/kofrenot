@@ -2,7 +2,7 @@ namespace Kofrenot.Core;
 
 /// <summary>
 /// Why kofrenot must not quit now, from the tray or when another copy replaces it, nor close the
-/// vault for another: it would lose a note's unsaved changes, or cut an import while its file is
+/// vault for another: it would lose a note's or sheet's unsaved changes, or cut an import while its file is
 /// written into the vault.
 /// </summary>
 public static class QuitRefusal
@@ -12,15 +12,15 @@ public static class QuitRefusal
     public const string LockVault = "lock the vault";
 
     /// <summary>What the user is told, or null when kofrenot may quit (or <paramref name="action"/>).</summary>
-    /// <param name="unsavedNote">The name of the note shown with unsaved changes, or null.</param>
+    /// <param name="unsaved">What has unsaved changes (<c>note "Dune"</c>), or null.</param>
     /// <param name="importsRunning">How many files are being imported into the vault.</param>
     /// <param name="action">What is refused: <see cref="Quit"/>, <see cref="SwitchVaults"/> or <see cref="LockVault"/>.</param>
-    public static string? Reason(string? unsavedNote, int importsRunning, string action = Quit)
+    public static string? Reason(string? unsaved, int importsRunning, string action = Quit)
     {
         var reasons = new List<string>();
-        if (unsavedNote is not null)
+        if (unsaved is not null)
         {
-            reasons.Add($"The note \"{unsavedNote}\" is not saved: save it (Ctrl+S).");
+            reasons.Add($"The {unsaved} is not saved: save it (Ctrl+S).");
         }
 
         if (importsRunning > 0)

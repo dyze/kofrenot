@@ -141,7 +141,7 @@ public partial class MainWindow
     private string? WhyNot(string action)
     {
         DetailsPanel.Leave(ask: false);
-        return QuitRefusal.Reason(DetailsPanel.UnsavedNote, _session.ImportsRunning, action);
+        return QuitRefusal.Reason(DetailsPanel.Unsaved, _session.ImportsRunning, action);
     }
 
     /// <summary>Switches to another registered vault, unless <see cref="WhyNotSwitch"/>.</summary>

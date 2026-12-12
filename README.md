@@ -18,6 +18,7 @@ A private knowledge system for Windows, and Android: notes, files and the links 
 
 - **One box to find and add**: type `Dune`, or `Dune relates to Frank Herbert`, and the nodes and the link are added. Your own link types too, and **qualifiers** that give a link its context: `Dune written by Frank Herbert, Date 1965`.
 - **Notes** in Markdown, with **task lists** and **colours**, as in Google Keep.
+- **Sheets**: a small grid of typed columns: text, numbers, dates, checkboxes, web addresses.
 - **Datasets**: files of any kind and size, with thumbnails and a viewer for images and texts.
 - **Your node types**: a *Person* with a birth date and a website, a *Book* with its genre; a node can have several, and fields of its own. Values are searched offline.
 - **Views**: trees and lists over your nodes, in tabs, shown as rows or as **cards**; **graphs** for a family tree or the relations around a node (Windows).
@@ -79,6 +80,7 @@ Both apps share the same vaults and the same core; each shows its own set of fea
 | History: a node's versions (text, file, view, names, colours, field values) | ✔ listed, restored | ✔ listed, restored |
 | Notes: edit | ✔ editor with a Markdown toolbar and a task list editor, checked items collapsed | ✔ Markdown text (no toolbar), task list editor, checked items collapsed (no reordering) |
 | Notes: resolve a conflict | ✔ keep one, or merge by hand | ✔ keep one, or merge by hand |
+| Sheets: edit | ✔ cells, columns and rows; a conflict resolved by keeping one version | — read only, as a table |
 | Datasets: add files | ✔ creation screen, drop zone, drop on a tree, **Paste** (files or an image copied); folders as a hierarchy | ✔ **＋**, with a preview; a photo or video taken |
 | Import destination: under a node of a tree, the last one kept per vault, or no parent | ✔ drop zone | ✔ **＋** and the share sheet (files and text) |
 | Add what another app shares (files as datasets, text as a note, an image as an image field's) | — (drop or paste files instead; **Paste** by an image field) | ✔ the share sheet, with a preview; an image to the node shown first |
@@ -187,9 +189,9 @@ Type in the box at the top of the main window; the line under it says what Enter
 - Matching nodes are listed as you type; **Tab** accepts the rest of a name proposed in grey. When several fit, up to 5 are listed from the text, the one selected on its line: **Up/Down** select another, **Tab**, **Enter** or a click accepts it, **Esc** hides them (then **Enter** adds what is typed).
 - A **query** starts with **?**: then a type's name and **:**, a link phrase, or `changed:`, `added:`, `opened:`. Each word is proposed in grey (**Tab** adds it), then a period after a time, a node after a link phrase; `?` alone lists every way to start one (a type with its number of nodes, a time, a link phrase): **Up/Down** then **Tab** or **Enter**, or a click, puts it in the box. A query lists at most 200 nodes and adds nothing: **Up/Down** selects one, **Enter** opens it. `?changed:` reads as a time even if a node type has that name.
 - **Qualifiers** come after a complete link: **,** then a qualifier's name of its link type (or its first letters, the rest proposed in grey) makes it a label; what follows is its value, until the next **,** and name. A **,** not followed by a qualifier's name stays in the name (*Herbert, Frank*). The link type's qualifiers are set in Settings > Link types; the creation screen shows them to fill. With qualifiers typed for nodes linked so already, the list offers their links (*married to Bob · 1995*) and **+ a new link**: **Up/Down** or a click chooses which one is updated, or adds another beside them.
-- **Enter** shows the creation screen first: the type of each new node (generic, note, dataset or view), a note's text, a dataset's file. A new node's name can still be changed there; a link's names cannot.
+- **Enter** shows the creation screen first: the type of each new node (generic, note, sheet, dataset or view), a note's text, a dataset's file. A new node's name can still be changed there; a link's names cannot.
 - With the box empty, your **pinned** nodes are listed, then your **recent** ones, as many as the window fits (in two or three columns when it is wide, **Left/Right** going from one to the next): the newest you opened on this computer or that changed on any device in the last 7 days, each node once, with its latest activity (*changed 5 min ago*, *opened yesterday*): a change made on your phone is at hand here. Pins are synced; the nodes opened are this computer's.
-- **Keep offline** (the arrow beside the pin, in a server vault's node details): its content (a note's text, a dataset's file) is downloaded ahead and kept on this computer, so it opens offline. Each device chooses its own: nothing is written to the vault. The tooltip says *kept offline* once it is here.
+- **Keep offline** (the arrow beside the pin, in a server vault's node details): its content (a note's text, a sheet's grid, a dataset's file) is downloaded ahead and kept on this computer, so it opens offline. Each device chooses its own: nothing is written to the vault. The tooltip says *kept offline* once it is here.
 
 ### Node details
 **Enter** or a double-click on a node opens its details: its name, types, colour, pin, fields and links. On Windows, its fields go in as many columns as the window's width holds, down each column. **F2** renames it (a name being typed is saved when you go elsewhere: another tab, node or level, or the window hidden); **+ Link** (**Ctrl+K**) links it to another, typed as in the input box after its name (on Windows in a box taking the place of **+ Link**, with the same labels, and **Tab** accepting the proposal in grey); a link opens the node at its other end. **Esc** goes back.
@@ -200,10 +202,10 @@ Type in the box at the top of the main window; the line under it says what Enter
 
 **Qualifiers**: the chevron at the right of a link's row, before its remove button, unfolds them under it (shown when it has some, else on the row hovered or selected, to add one) (a click on a line of a graph does too), edited as fields are: **Enter** or leaving the box saves, **Esc** puts back, empty clears, **×** takes one out (asked first); **Add qualifier…** adds one of the link's own, **History…** lists their values to restore one. The row shows its first qualifier with a value after the other node: *written by Frank Herbert · 1965*. Values set on a link added on two devices before they synced are merged; set on both, both show, to keep one.
 
-**History** (the clock beside the pin) lists its versions, newest first: its text, file or view definition, its names, colours and field values, each with when and what it held (a note's text is not shown). **Restore** makes one the current version again, after a confirmation: it is written as a new version, so the others stay in the history; restoring one of a conflict resolves it. A note's text or a dataset's file restored in a server vault is downloaded first. Its types and links have no versions, and a node deleted is not restored.
+**History** (the clock beside the pin) lists its versions, newest first: its text, grid, file or view definition, its names, colours and field values, each with when and what it held (a note's text and a sheet's grid are not shown). **Restore** makes one the current version again, after a confirmation: it is written as a new version, so the others stay in the history; restoring one of a conflict resolves it. A note's text, a sheet's grid or a dataset's file restored in a server vault is downloaded first. A sheet's grid is restored on Windows. Its types and links have no versions, and a node deleted is not restored.
 
 ### Node types and fields
-A node has one or several **types**, each with its **fields**: *Frank Herbert* can be a *Person* (Born, Website) and an *Author* (Genre). **Add type…** in its details adds one, **×** takes one out (asked first). A note, a dataset and a view are built-in types: a node is one of them at most, and adding another hides its content until it gets that type back.
+A node has one or several **types**, each with its **fields**: *Frank Herbert* can be a *Person* (Born, Website) and an *Author* (Genre). **Add type…** in its details adds one, **×** takes one out (asked first). A note, a sheet, a dataset and a view are built-in types: a node is one of them at most, and adding another hides its content until it gets that type back.
 
 - **Your node types**, in Settings > **Node types**: a name, an icon (44 to choose from: people, family, places, food and health, animals and plants, transport, devices, work…), a colour, and fields of a kind: text, number, date, web address, email, postal address, phone number, checkbox, choice (its options, typed separated by commas: *Novel, Short story*) or image (a *Person*'s portrait). A web address, an email, a postal address or a phone number has **↗** beside its value: it opens the page, writes a mail, shows the address on Google Maps, or calls the number with the app Windows uses for calls. A field added shows empty on its nodes; one taken out stays on them, with its value, as their own.
 - **Copy from…** (Settings > Node types) copies node types from another of your vaults: tick the ones to copy (**Select all**, **Deselect all**), each saying what copying does (*Adds it*, *Updates it*, *Already the same here*, or refused when a type here has its name). Only the types are copied, not the values of their nodes; copied again later, a type is updated, not added twice. The other vault is read as it is on this computer (a server vault: as last synced), never changed.
@@ -217,6 +219,16 @@ A node has one or several **types**, each with its **fields**: *Frank Herbert* c
 
 ### Notes
 A note is Markdown text, saved as a new version each time (**Ctrl+S**, or by leaving it). **Checkboxes** on its toolbar turns its lines into a task list. Its checked items are collapsed at its bottom under their count (**▸ 3 checked**): a click shows them, or hides them again. On Windows the note takes the room, its links under it only as tall as their rows, up to a third of the window: the grip above **Links** drags that height, kept for every note.
+
+### Sheets
+A sheet is a grid under named columns, each holding **text**, **numbers**, **dates**, **checkboxes** or **web addresses**, written as field values are (`2026-10-27`, `1234.5`). Choose *Sheet* on the creation screen, then in its details:
+
+- **+ Column** asks its name and kind, **+ Row** adds an empty row.
+- A cell is edited in place (a double-click or typing); a value that does not fit its column is refused, and says why. A checkbox is ticked by a click.
+- A right-click on a cell or a header renames, moves or removes its column; on a cell, its row too. Removing asks first.
+- It is saved as a note is (**Ctrl+S**, the save button, or by leaving it), each save a new version. Edited on two devices before they synced, the latest is shown and one version can be kept.
+
+There are no formulas. A sheet is found by its name, not by its cells. Android shows it, read only.
 
 ### Datasets
 A dataset holds one file: drop it on the creation screen or on the dataset. Texts and images are shown in kofrenot (decrypted in memory only), others are exported (**Export…**, or drag the file out). **Open** (Ctrl+O, or a double-click on a file that is not an image) opens the file with the app Windows associates with it: a decrypted copy, deleted at kofrenot's next start. Each import is a new version.
@@ -300,7 +312,7 @@ The main ones on Windows; every shortcut is listed in Settings > **Key bindings*
 | Main window | **Ctrl+1** to **Ctrl+9** switch vault · **Ctrl+L** locks it |
 | Input box | **Tab** accepts the proposal · **Up/Down** select one, **Enter** accepts it (several proposals listed) · **Enter** adds or opens · **Up/Down** select a row, **Left/Right** one in the column beside (empty box) · **Backspace** unlabels · **Esc** clears |
 | Node details | **F2** renames · **Ctrl+K** links · **Ctrl+Del** deletes · **Esc** goes back |
-| Note | **Ctrl+S** saves |
+| Note, sheet | **Ctrl+S** saves |
 | Dataset | **Ctrl+I** imports · **Ctrl+E** exports · **Ctrl+O** opens in its app |
 | Tree | **Ctrl+C**, **Ctrl+X**, **Ctrl+V** copy, cut, paste a node · **Del** deletes · **F2** renames |
 | Graph | **Home** fits · **Enter** opens · **Ctrl+A** selects all · **Esc** none |

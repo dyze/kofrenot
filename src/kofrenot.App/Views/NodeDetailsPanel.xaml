@@ -315,6 +315,7 @@
     </Grid>
 
     <local:NoteEditor x:Name="NoteBox" Grid.Row="2" Visibility="Collapsed" />
+    <local:SheetEditor x:Name="SheetBox" Grid.Row="2" Visibility="Collapsed" />
 
     <StackPanel x:Name="LinksBar" Grid.Row="3" Margin="0,18,0,4">
       <Grid>

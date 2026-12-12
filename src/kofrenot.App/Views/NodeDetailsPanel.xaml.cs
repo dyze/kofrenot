@@ -92,6 +92,7 @@ public partial class NodeDetailsPanel : UserControl
         if (Browser.Details is not { } details)
         {
             NoteBox.Close();
+            SheetBox.Close();
             DatasetBox.Close();
             return;
         }
@@ -115,6 +116,8 @@ public partial class NodeDetailsPanel : UserControl
         ShowFields(details);
         ShowColor(details);
         ShowNote(details);
+        ShowSheet(details);
+        FitContentRow();
         ShowDataset(details);
         ShowView(details);
     }
@@ -130,9 +133,14 @@ public partial class NodeDetailsPanel : UserControl
             return HandleDatasetKey(key);
         }
 
-        if (NoteBox.IsEditing)
+        if (NoteBox.IsEditing || SheetBox is { IsEditing: true, IsEditingCell: false })
         {
             return HandleNoteKey(key);
+        }
+
+        if (SheetBox.IsEditing)
+        {
+            return false;
         }
 
         if (_editing)

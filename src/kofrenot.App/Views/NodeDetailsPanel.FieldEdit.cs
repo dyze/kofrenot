@@ -127,7 +127,7 @@ public partial class NodeDetailsPanel
             LeaveFields(ask: false);
         }
 
-        LeaveNote();
+        LeaveContent();
         return true;
     }
 

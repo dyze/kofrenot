@@ -5,7 +5,7 @@ using Kofrenot.Core.Logging;
 namespace Kofrenot.UI.Views;
 
 /// <summary>
-/// The links' room. Under a note, the note takes the space: the links are as tall as their rows, up to a height the user
+/// The links' room. Under a note or a sheet, it takes the space: the links are as tall as their rows, up to a height the user
 /// drags (a third of the panel until then), and scroll beyond. Elsewhere they take the space left.
 /// </summary>
 public partial class NodeDetailsPanel
@@ -19,7 +19,17 @@ public partial class NodeDetailsPanel
     /// <summary>Remembers a height dragged for a note's links.</summary>
     public Action<double> SaveNoteLinksHeight { get; set; } = _ => { };
 
-    private bool IsNoteWithLinks => NoteBox.Visibility == Visibility.Visible && LinksList.Items.Count > 0;
+    private bool IsContentShown => NoteBox.Visibility == Visibility.Visible || SheetBox.Visibility == Visibility.Visible;
+
+    private bool IsNoteWithLinks => IsContentShown && LinksList.Items.Count > 0;
+
+    // The room a note's text or a sheet's grid takes, then the rows around it.
+    private void FitContentRow()
+    {
+        NoteRow.Height = IsContentShown ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        FitLinksRow();
+        FitPropertiesRow();
+    }
 
     private void FitLinksRow()
     {

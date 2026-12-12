@@ -8,8 +8,16 @@ It covers kofrenot on Windows and on Android; versions before 0.9 ran on Windows
 
 ## [Unreleased]
 
+> ⚠ **Vault format 13** (for sheets). Consequences:
+> - Each vault asks once, when it opens, to be upgraded; until you agree, this kofrenot does not use it.
+> - Once upgraded, **kofrenot 0.17 and 0.16 still open and change it, on Windows and Android**: they show a sheet as a node of an unknown type, without its grid. **kofrenot 0.15 opens it read only; 0.14 and older no longer open it.** Update kofrenot on all your devices, and ask the members of a shared vault to update theirs, before upgrading.
+> - There is no way back.
+
 ### Added
+- **Windows**
+  - **Sheets**: a new node type holding a grid of typed columns (text, number, date, checkbox, web address), edited in its details, each save a new version, with history and conflicts as notes ([README](README.md#sheets)).
 - **Android**
+  - **Sheets** shown as a table, read only ([README](README.md#sheets)).
   - **Several proposals** while typing, as on Windows: up to 5 listed under the search box, the one **Enter** accepts in bold (also in grey after the text); a tap accepts any ([README](README.md#on-android)).
   - **+ Link** beside a node's *Links*: a box typed after the node's name, as the Link box on Windows (`relates to Frank Herbert`, `written by Frank Herbert, Date 1965`), with labels, proposals and what **Enter** does under it; **Enter** shows the link's creation screen, a link there typed again updated with its qualifiers ([README](README.md#on-android)).
   - **Image viewer**: a tap on an image's thumbnail (a dataset's, or an image field's) shows it on the whole screen, downloaded first when not here; pinch or double tap to zoom, a finger to move it, **⋮** opens or shares it ([README](README.md#on-android)).

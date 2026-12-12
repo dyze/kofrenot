@@ -82,6 +82,7 @@ public partial class MainWindow : Window
         DetailsPanel.ReadNote = version => _session.Current?.ReadNote(version);
         DetailsPanel.ContentStateOf = ContentStateOf;
         DetailsPanel.SaveNote = (version, content) => _session.SaveNote(Ask, version, content);
+        DetailsPanel.SaveSheet = (version, sheet) => _session.SaveSheet(Ask, version, sheet);
         DetailsPanel.OpenVault = () => _session.Current;
         DetailsPanel.SaveDataset = (version, open, progress) => _session.SaveDataset(Ask, version, open, progress);
         DetailsPanel.SaveImage = (value, open) => _session.SaveImage(Ask, value, open);
@@ -676,7 +677,7 @@ public partial class MainWindow : Window
     public string? WhyNotQuit()
     {
         DetailsPanel.Leave(ask: false);
-        return QuitRefusal.Reason(DetailsPanel.UnsavedNote, _session.ImportsRunning);
+        return QuitRefusal.Reason(DetailsPanel.Unsaved, _session.ImportsRunning);
     }
 
     /// <summary>Closing hides the window: kofrenot keeps running in the notification area until Quit.</summary>

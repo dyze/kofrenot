@@ -38,7 +38,7 @@ public static class RunningCopy
 
     /// <summary>The running copy refused to quit: its window says why.</summary>
     public const string Refused =
-        "The running kofrenot did not close: a note is not saved or a file is being imported. Its window says what to do."
+        "The running kofrenot did not close: a note or sheet is not saved, or a file is being imported. Its window says what to do."
         + "\n\nThen start this one again.";
 
     /// <summary>The running copy did not quit in time.</summary>
